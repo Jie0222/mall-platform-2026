@@ -30,7 +30,7 @@ public class UserController {
         wrapper.orderByDesc(User::getUid);
         Page<User> result = userService.page(page, wrapper);
         Map<String, Object> data = new HashMap<>();
-        data.put("list", result.getRecords());
+        data.put("records", result.getRecords());
         data.put("total", result.getTotal());
         return CommonResult.success(data);
     }

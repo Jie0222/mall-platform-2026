@@ -26,7 +26,7 @@ public class StoreProductController {
     public CommonResult<?> list(PageParamRequest request) {
         Page<StoreProduct> result = (Page<StoreProduct>) storeProductService.getAdminList(request);
         Map<String, Object> data = new HashMap<>();
-        data.put("list", result.getRecords());
+        data.put("records", result.getRecords());
         data.put("total", result.getTotal());
         return CommonResult.success(data);
     }

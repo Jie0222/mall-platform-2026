@@ -1,133 +1,32 @@
-================================================================================
-  管理后台无法读取数据库信息 — 根因诊断报告
-  日期: 2026-06-30
-================================================================================
-
-一、问题现象
-────────────────────────────────────────────────────────────────
-  进入管理后台后，用户管理、商品管理、订单管理等各列表页显示 "No Data"，
-  但数据库中实际存在数据。
-
-二、根因分析
-────────────────────────────────────────────────────────────────
-
-  数据流:
-    Backend (Spring Boot) → JSON → request.js → Vue 页面
-
-  1. 后端返回格式:
-     大多数控制器直接返回 MyBatis-Plus Page 对象，序列化为:
-     { "code": 200, "data": { "records": [...], "total": N } }
-     ↑ 字段名是 "records"
-
-  2. request.js 响应拦截器 (crmeb-admin-frontend/src/utils/request.js:61):
-     return res.data;  // 剥离外层 {code, message}，只返回 data 部分
-     前端收到: { "records": [...], "total": N }
-
-  3. 前端页面读取方式 (72 处):
-     this.tableData.data = res.list;  // 期望字段名是 "list"
-     ↑ 实际字段名是 "records" → res.list = undefined → 显示 No Data
-
-  结论: 后端返回 "records"，前端期望 "list" — 字段名不匹配。
-
-三、影响范围
-────────────────────────────────────────────────────────────────
-
-  只有 2 个控制器做了正确包装 {list, total}:
-    ✅ UserController.java          (data.put("list", ...))
-    ✅ StoreProductController.java  (data.put("list", ...))
-
-  其余 35 个控制器直接返回 Page 对象 (records 字段):
-    ❌ StoreOrderController.java     → 订单列表
-    ❌ StoreCouponController.java    → 优惠券列表
-    ❌ SystemAdminController.java    → 管理员列表
-    ❌ CategoryController.java       → 分类列表
-    ❌ StoreBargainController.java   → 砍价列表
-    ❌ StoreCombinationController.java → 拼团列表
-    ❌ StoreSeckillController.java   → 秒杀列表
-    ❌ SystemRoleController.java     → 角色列表
-    ❌ SystemGroupController.java    → 组合数据列表
-    ❌ UserGroupController.java      → 用户分组列表
-    ❌ UserLevelController.java      → 用户等级列表
-    ❌ UserTagController.java        → 用户标签列表
-    ❌ UserRechargeController.java   → 充值记录列表
-    ❌ UserExtractController.java    → 提现列表
-    ❌ SystemStoreController.java    → 门店列表
-    ❌ ExpressController.java        → 物流列表
-    ❌ FundsMonitorController.java   → 资金监控列表
-    ❌ ScheduleJobController.java    → 定时任务列表
-    ❌ RetailShopController.java     → 分销列表
-    ❌ PageDiyController.java        → 页面装修列表
-    ❌ PageLayoutController.java     → 页面布局列表
-    ❌ SystemAttachmentController.java → 附件列表
-    ❌ SystemCityController.java     → 城市列表
-    ❌ SystemFormTempController.java → 表单模板列表
-    ❌ SystemGroupDataController.java → 组合数据列表
-    ❌ SystemNotificationController.java → 通知列表
-    ❌ SystemStoreStaffController.java → 门店员工列表
-    ❌ SystemUserLevelController.java → 用户等级列表
-    ❌ StoreCouponUserController.java → 优惠券用户列表
-    ❌ StoreProductReplyController.java → 商品评论列表
-    ❌ StoreProductRuleController.java → 商品规则列表
-    ❌ StoreSeckillMangerController.java → 秒杀管理列表
-    ❌ ShippingTemplatesController.java → 运费模板列表
-    ❌ ArticleController.java        → 文章列表
-    ❌ ActivityStyleController.java  → 活动样式列表
-
-  前端 72 处使用 res.list 的文件:
-    src/views/user/list/index.vue
-    src/views/user/list/userDetails.vue
-    src/views/user/list/edit.vue
-    src/views/user/group/index.vue
-    src/views/order/index.vue
-    src/views/order/orderDetail.vue
-    src/views/store/index.vue
-    src/views/store/creatStore/index.vue
-    src/views/store/storeComment/index.vue
-    src/views/store/storeAttr/index.vue
-    src/views/store/components/storeEdit.vue
-    src/views/financial/record/monitor/index.vue
-    src/views/financial/record/charge/index.vue
-    src/views/financial/commission/withdrawal/index.vue
-    src/views/financial/brokerage/index.vue
-    src/views/marketing/*/ (优惠券/秒杀/砍价/拼团/积分等)
-    src/views/distribution/index.vue
-    src/views/design/*/ (页面装修)
-    src/views/systemSetting/*/ (系统设置)
-    src/components/userList/index.vue
-    src/components/goodList/index.vue
-    src/components/couponList/index.vue
-    src/components/uploadPicture/index.vue
-    src/libs/public.js
-
-四、推荐修复方案
-────────────────────────────────────────────────────────────────
-
-  方案A (推荐): 统一后端返回格式
-    在每个控制器 list 方法中，将 Page 对象包装为 Map:
-    ```java
-    Map<String, Object> data = new HashMap<>();
-    data.put("list", result.getRecords());
-    data.put("total", result.getTotal());
-    return CommonResult.success(data);
-    ```
-    优点: 前端零改动，风险最低
-
-  方案B: 修改前端 72 处 res.list → res.records
-    优点: 后端零改动
-    缺点: 改动量大，易遗漏，风险高
-
-  方案C: 统一在 request.js 中做兼容转换
-    在 response 拦截器中统一处理:
-    ```js
-    if (res.data && res.data.records !== undefined && res.data.list === undefined) {
-      res.data.list = res.data.records;
-    }
-    ```
-    优点: 一处修改，前后端都不动
-    缺点: 不够优雅，但最快速
-
-五、附加说明
-────────────────────────────────────────────────────────────────
-  原"报错"文件中的 ARIA/WAI 无障碍警告 (Buttons must have
-  discernible text 等) 是浏览器开发工具的代码质量提示，不影响
-  功能运行，与数据不显示无关。
+chunk-libs-legacy.5b4a3fa1.js:12 TypeError: a.filter is not a function
+    at Object.a [as updateExpandRows] (chunk-elementPlus-legacy.e43e485b.js:1:921759)
+    at Object.setData (chunk-elementPlus-legacy.e43e485b.js:1:943682)
+    at Object.i [as commit] (chunk-elementPlus-legacy.e43e485b.js:1:946213)
+    at immediate (chunk-elementPlus-legacy.e43e485b.js:1:994816)
+    at f (chunk-libs-legacy.5b4a3fa1.js:12:1463)
+    at h (chunk-libs-legacy.5b4a3fa1.js:12:1538)
+    at chunk-libs-legacy.5b4a3fa1.js:12:5533
+    at x (chunk-libs-legacy.5b4a3fa1.js:6:17465)
+    at k (chunk-libs-legacy.5b4a3fa1.js:12:2801)
+    at P (chunk-libs-legacy.5b4a3fa1.js:12:47251)
+d @ chunk-libs-legacy.5b4a3fa1.js:12
+chunk-libs-legacy.5b4a3fa1.js:12 TypeError: e.forEach is not a function
+    at cM (chunk-elementPlus-legacy.e43e485b.js:1:918257)
+    at v (chunk-elementPlus-legacy.e43e485b.js:1:925050)
+    at Jt.fn (chunk-elementPlus-legacy.e43e485b.js:1:924703)
+    at b (chunk-libs-legacy.5b4a3fa1.js:6:3480)
+    at _ (chunk-libs-legacy.5b4a3fa1.js:6:3176)
+    at get dirty (chunk-libs-legacy.5b4a3fa1.js:6:2415)
+    at x (chunk-libs-legacy.5b4a3fa1.js:6:17291)
+    at k (chunk-libs-legacy.5b4a3fa1.js:12:2801)
+    at P (chunk-libs-legacy.5b4a3fa1.js:12:47251)
+    at f.c [as fn] (chunk-libs-legacy.5b4a3fa1.js:12:46114)
+d @ chunk-libs-legacy.5b4a3fa1.js:12
+chunk-libs-legacy.5b4a3fa1.js:12 TypeError: ((intermediate value)(intermediate value)(intermediate value) || []).reduce is not a function
+    at Proxy.render (chunk-elementPlus-legacy.e43e485b.js:1:985550)
+    at Bn (chunk-libs-legacy.5b4a3fa1.js:12:36519)
+    at f.c [as fn] (chunk-libs-legacy.5b4a3fa1.js:12:46214)
+    at f.run (chunk-libs-legacy.5b4a3fa1.js:6:2085)
+    at f.runIfDirty (chunk-libs-legacy.5b4a3fa1.js:6:2390)
+    at f (chunk-libs-legacy.5b4a3fa1.js:12:1471)
+    at O (chunk-libs-legacy.5b4a3fa1.js:12:3199)
