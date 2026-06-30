@@ -1,0 +1,56 @@
+server:
+  port: 8080
+  tomcat:
+    uri-encoding: UTF-8
+
+spring:
+  http:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3307/crmeb_simple?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+
+  data:
+    redis:
+      host: localhost
+      port: 6380
+      database: 0
+      timeout: 30000
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.example.crmeb.common.model
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+knife4j:
+  enable: true
+  openapi:
+    title: CRMEB 简洁版 API
+    description: 大三 SpringBoot 实习作业
+    version: 1.0.0
+    group:
+      admin:
+        group-name: 管理后台
+        api-rule: package
+        api-rule-resources:
+          - com.example.crmeb.admin.controller.admin
+      front:
+        group-name: 商城前端
+        api-rule: package
+        api-rule-resources:
+          - com.example.crmeb.admin.controller.front

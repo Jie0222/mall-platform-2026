@@ -1,0 +1,6 @@
+.venv
+__pycache__
+*.pyc
+.git
+.idea
+model/bge-small-zh-v1.5/pytorch_model.bin

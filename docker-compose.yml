@@ -1,0 +1,80 @@
+# =============================================================================
+# docker-compose.yml - CRMEB 商城系统 Docker 基础设施
+# 仅管理 MySQL、Redis、RAG 三个容器服务
+# 后端和前端在本地开发模式运行
+# =============================================================================
+
+services:
+  # ---------- MySQL 8 ----------
+  mysql:
+    image: mysql:8.0
+    container_name: crmeb-mysql
+    restart: unless-stopped
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: 123456
+      MYSQL_DATABASE: crmeb_simple
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./crmeb/sql:/docker-entrypoint-initdb.d
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --character-set-client-handshake=FALSE
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p123456"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - crmeb-network
+
+  # ---------- Redis 7 ----------
+  redis:
+    image: redis:7
+    container_name: crmeb-redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - crmeb-network
+
+  # ---------- RAG 智能客服 ----------
+  rag:
+    build:
+      context: ./RAG
+      dockerfile: Dockerfile
+    container_name: crmeb-rag
+    restart: unless-stopped
+    environment:
+      RAG_REDIS_HOST: host.docker.internal
+      RAG_REDIS_PORT: 6380
+      RAG_REDIS_PASSWORD: ""
+      RAG_REDIS_DB: 0
+      RAG_ES_HOSTS: "[]"
+    depends_on:
+      - redis
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./RAG/model:/app/model
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - crmeb-network
+
+volumes:
+  mysql-data:
+    driver: local
+  redis-data:
+    driver: local
+
+networks:
+  crmeb-network:
+    driver: bridge

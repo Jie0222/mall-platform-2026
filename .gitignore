@@ -1,0 +1,32 @@
+# IDE
+.idea/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Maven
+.m2/
+target/
+
+# Node
+node_modules/
+dist/
+
+# Logs
+*.log
+*.txt
+!requirements*.txt
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env.local
+.env.*.local
+
+# Docker volumes
+mysql-data/
+redis-data/

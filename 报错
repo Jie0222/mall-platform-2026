@@ -1,0 +1,19 @@
+Response should include 'x-content-type-options' header.
+辅助功能
+ARIA roles used must conform to valid values: Role must be one of the valid ARIA roles: bar
+Images must have alternate text: Element has no title attribute
+<html> element must have a lang attribute: The <html> element does not have a lang attribute
+<ul> and <ol> must only directly contain <li>, <script> or <template> elements
+ARIA commands must have an accessible name: Element has no title attribute
+兼容性
+'-moz-appearance' is not supported by Chrome, Chrome Android, Edge, Safari. Add 'appearance' to support Chrome 84+, Chrome Android 84+, Edge 84+, Safari 15.4+.
+'-ms-text-size-adjust' is not supported by Chrome, Chrome Android, Edge, Firefox, Safari. Add 'text-size-adjust' to support Chrome 54+, Chrome Android 54+, Edge 79+.
+'-webkit-mask-image' is not supported by Firefox. Add 'mask-image' to support Firefox 53+.
+'-webkit-mask-position' is not supported by Firefox. Add 'mask-position' to support Firefox 53+.
+'-webkit-mask-repeat' is not supported by Firefox. Add 'mask-repeat' to support Firefox 53+.
+'-webkit-mask-size' is not supported by Firefox. Add 'mask-size' to support Firefox 53+.
+'-webkit-text-size-adjust' is not supported by Chrome, Chrome Android, Edge 79+, Firefox, Safari. Add 'text-size-adjust' to support Chrome 54+, Chrome Android 54+, Edge 79+.
+'backdrop-filter' is not supported by Safari. Add '-webkit-backdrop-filter' to support Safari 9+.
+The 'viewport' meta element 'content' attribute value should not contain 'maximum-scale'.
+The 'viewport' meta element 'content' attribute value should not contain 'user-scalable'.
+A 'cache-control' header is missing or empty.
