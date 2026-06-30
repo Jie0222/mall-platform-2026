@@ -37,7 +37,6 @@ public class ProductController {
                     .eq(Category::getIsDel, false)
                     .list();
             if (!children.isEmpty()) {
-                // 一级分类：构造包含自身和所有子分类的ID列表
                 List<Integer> ids = new ArrayList<>();
                 ids.add(request.getCid());
                 for (Category c : children) {

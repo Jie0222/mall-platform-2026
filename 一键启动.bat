@@ -8,7 +8,7 @@ cd /d "%~dp0"
 
 echo.
 echo ============================================
-echo   CRMEB �̳�ϵͳ - һ������
+echo   CRMEB �̳�ϵͳ - �������з���
 echo   ����˳��: Docker - ��� - ǰ��
 echo ============================================
 echo.
@@ -29,7 +29,7 @@ echo.
 echo [2/5] ���� Docker ���� (MySQL, Redis, RAG)...
 docker-compose up -d 2>&1
 if %errorlevel% neq 0 (
-    echo [����] Docker ���������������쳣, ��������...
+    echo [����] Docker ��������ʧ�ܣ���������...
 )
 
 echo �ȴ� MySQL ���� (��� 60 ��)...
@@ -43,65 +43,71 @@ if %errorlevel% equ 0 (
 )
 set /a count+=3
 if %count% lss 60 goto :wait_mysql
-echo [����] MySQL ������ʱ, �����������...
+echo [����] MySQL ������ʱ����������״̬...
 
 :mysql_ready
 
-:: ==================== 3. ������� ====================
+:: ==================== 3. ������˷��� ====================
 echo.
 echo [3/5] ������˷��� (�˿� 8080)...
 
 if not exist "crmeb\crmeb-admin\target\CrmebAdmin.jar" (
-    echo [��Ϣ] δ�ҵ� CrmebAdmin.jar, ���ڱ�����...
-    cd /d "%~dp0crmeb"
-    start "������" cmd /c "mvnw.cmd package -DskipTests && echo �������, ����������һ�������ű� && pause"
-    cd /d "%~dp0"
-    echo [��Ϣ] �������ں�̨����, ��ɺ����������д˽ű�.
+    echo [��ʾ] δ�ҵ� CrmebAdmin.jar, ��ʼ�Զ�����...
+    pushd "%~dp0crmeb"
+    start "��˹���" cmd /k "mvnw.cmd package -DskipTests"
+    popd
+    echo [��ʾ] ��˹��������������ڹ�����ɺ��������д˽ű���
     pause
     exit /b 0
 )
 
-start "CRMEB ��� (8080)" cmd /c "cd /d %~dp0crmeb && java -jar crmeb-admin\target\CrmebAdmin.jar"
+pushd "%~dp0crmeb"
+start "CRMEB ��� (8080)" java -jar crmeb-admin\target\CrmebAdmin.jar
+popd
 
-echo �ȴ�������� (��� 60 ��)...
+echo �ȴ������������ (��� 60 ��)...
 set /a count=0
 :wait_backend
 timeout /t 2 /nobreak >nul
 curl -s -o nul -w "%%{http_code}" http://localhost:8080/api/admin/getLoginPic 2>nul | findstr "200" >nul
 if %errorlevel% equ 0 (
-    echo [OK] ����Ѿ���
+    echo [OK] ��˷����Ѿ���
     goto :backend_ready
 )
 set /a count+=2
 if %count% lss 60 goto :wait_backend
-echo [����] ���������ʱ, ��������ǰ��...
+echo [����] ���������ʱ��������־...
 
 :backend_ready
 
 :: ==================== 4. ����������̨ǰ�� ====================
 echo.
 echo [4/5] ����������̨ǰ�� (�˿� 9527)...
-start "������̨ǰ�� (9527)" cmd /c "cd /d %~dp0crmeb-admin-frontend && npm.cmd run dev"
+pushd "%~dp0crmeb-admin-frontend"
+start "������̨ǰ�� (9527)" npm.cmd run dev
+popd
 
 :: ==================== 5. �����̳�ǰ�� ====================
 echo.
 echo [5/5] �����̳�ǰ�� (�˿� 3000)...
-start "�̳�ǰ�� (3000)" cmd /c "cd /d %~dp0crmeb-mall-frontend && npm.cmd run dev"
+pushd "%~dp0crmeb-mall-frontend"
+start "�̳�ǰ�� (3000)" npm.cmd run dev
+popd
 
 :: ==================== ��� ====================
 echo.
 echo ============================================
-echo   ȫ������������!
+echo   ���з����ѳɹ�����!
 echo.
 echo   ������̨:  http://localhost:9527
 echo   �̳�ǰ��:  http://localhost:3000
 echo   ��� API:  http://localhost:8080
-echo   RAG �ͷ�:  http://localhost:5000/docs
+echo   RAG �ĵ�:  http://localhost:5000/docs
 echo.
-echo   ������̨�˺�: admin / 123456
-echo   �̳��û��˺�: user  / 123456
+echo   ����Ա�˺�: admin / 123456
+echo   �����û�:   user  / 123456
 echo ============================================
 echo.
-echo ��ʾ: �������ڶ�������������, �رմ��ڼ���ֹͣ��Ӧ����.
+echo ע��: �״�������Ҫ����������ǰ�˿�����Ҫ�����Ӳ��ܷ��ʡ�
 echo.
 pause

@@ -50,4 +50,18 @@ public class SystemConfigController {
         }
         return CommonResult.success();
     }
+
+    @Operation(summary = "获取主题颜色")
+    @GetMapping("/get/change/color")
+    public CommonResult<?> getChangeColor() {
+        Map<String, Object> result = new HashMap<>();
+        result.put("color", "#1890FF");
+        return CommonResult.success(result);
+    }
+
+    @Operation(summary = "保存主题颜色")
+    @PostMapping("/save/change/color")
+    public CommonResult<?> saveChangeColor(@RequestBody Map<String, String> body) {
+        return CommonResult.success();
+    }
 }

@@ -1,12 +1,10 @@
 package com.example.crmeb.admin.controller.front;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.example.crmeb.common.model.article.Article;
 import com.example.crmeb.common.model.category.Category;
 import com.example.crmeb.common.model.product.StoreProduct;
 import com.example.crmeb.common.request.PageParamRequest;
 import com.example.crmeb.common.result.CommonResult;
-import com.example.crmeb.service.service.ArticleService;
 import com.example.crmeb.service.service.CategoryService;
 import com.example.crmeb.service.service.StoreProductService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -27,9 +25,6 @@ public class IndexController {
     private StoreProductService storeProductService;
 
     @Autowired
-    private ArticleService articleService;
-
-    @Autowired
     private CategoryService categoryService;
 
     @Operation(summary = "首页数据")
@@ -46,8 +41,8 @@ public class IndexController {
         data.put("benefit", products);
         data.put("like", products);
         data.put("recommendProducts", products);
-        // 文章列表
-        data.put("articles", articleService.lambdaQuery().eq(Article::getStatus, true).last("limit 5").list());
+        // 文章列表（ArticleService 已移除，返回空列表）
+        data.put("articles", List.of());
         // 分类列表
         data.put("menus", categoryService.lambdaQuery().eq(Category::getType, 1).eq(Category::getStatus, true).eq(Category::getIsDel, false).list());
         data.put("category", data.get("menus"));
