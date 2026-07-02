@@ -1,0 +1,13 @@
+﻿/* Element Plus theme overrides */
+:root {
+  --el-color-primary: #0256ff;
+  --el-color-success: #19be6b;
+  --el-color-warning: #ff7d00;
+  --el-color-danger: #f56464;
+}
+
+// the :export directive is the magic sauce for webpack
+// https://www.bluematador.com/blog/how-to-share-variables-between-js-and-sass
+:export {
+  theme: #0256ff;
+}
