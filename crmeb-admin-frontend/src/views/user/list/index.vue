@@ -418,7 +418,7 @@ export default {
       formExtension: {
         image: '',
         spreadUid: '',
-        userId: '',
+        uid: '',
       },
       ruleInline: {},
       extensionVisible: false,
@@ -569,7 +569,7 @@ export default {
       this.formExtension = {
         image: '',
         spreadUid: '',
-        userId: row.uid,
+        uid: row.uid,
       };
       this.extensionVisible = true;
     },

@@ -107,7 +107,7 @@
 
         <el-table-column label="添加时间" min-width="120" v-if="checkedCities.includes('操作时间')">
           <template #default="scope">
-            <span>{{ $filters.formatDate(scope.row.addTime) }}</span>
+            <span>{{ $filters.formatDate(scope.row.createTime) }}</span>
           </template>
         </el-table-column>
         <el-table-column label="状态" min-width="80" fixed="right" v-if="checkedCities.includes('状态')">

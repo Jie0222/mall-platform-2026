@@ -110,11 +110,11 @@ export function topdetailApi(params) {
  * 会员管理 批量设置分组
  * @param pram
  */
-export function groupPiApi(params) {
+export function groupPiApi(data) {
   return request({
     url: `/admin/user/group`,
     method: 'post',
-    params,
+    data,
   });
 }
 

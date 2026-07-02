@@ -10,8 +10,7 @@
         <el-table-column prop="totalPrice" label="订单金额" width="100">
           <template #default="scope">￥{{ scope.row.totalPrice }}</template>
         </el-table-column>
-        <el-table-
-        column prop="payPrice" label="实际支付" width="100">
+        <el-table-column prop="payPrice" label="实际支付" width="100">
           <template #default="scope">￥{{ scope.row.payPrice }}</template>
         </el-table-column>
         <el-table-column label="退款状态" width="100">

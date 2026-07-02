@@ -264,14 +264,14 @@ export default {
         page: 1,
         limit: 10,
         type: 0,
-        userId: '',
+        uid: '',
         total: 10,
       },
     };
   },
   watch: {
     tabsVal(val) {
-      this.paginationData.userId = this.userNo;
+      this.paginationData.uid = this.userNo;
       this.paginationData.page = 1;
       this.paginationData.type = val - 1;
       if (val != 0) {
@@ -302,7 +302,7 @@ export default {
       });
     },
     getUserDetail(id) {
-      topdetailApi({ userId: id }).then((res) => {
+      topdetailApi({ uid: id }).then((res) => {
         this.userDetailData = res.user || {};
       });
     },

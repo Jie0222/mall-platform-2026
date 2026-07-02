@@ -244,21 +244,27 @@ export default {
   methods: {
     success() {
       let arr = [];
+      const productId = this.formValidate.id;
+      if (!productId) {
+        this.$message.error('商品ID缺失');
+        return;
+      }
       if (this.formValidate.specType) {
         this.ManyAttrValue.forEach((val) => {
           arr.push({ addStock: val.addStock, id: val.id, version: 0 });
-        });
-        stockAddApi({ attrValueList: arr, id: this.ManyAttrValue[0].productId }).then((res) => {
-          this.$emit('sucess');
         });
       } else {
         this.OneattrValue.forEach((val) => {
           arr.push({ addStock: val.addStock, id: val.id, version: 0 });
         });
-        stockAddApi({ attrValueList: arr, id: this.OneattrValue[0].productId }).then((res) => {
-          this.$emit('sucess');
-        });
       }
+      if (arr.length === 0) {
+        this.$message.warning('没有可更新的库存数据');
+        return;
+      }
+      stockAddApi({ attrValueList: arr, id: productId }).then((res) => {
+        this.$emit('sucess');
+      });
     },
     getInit() {
       if (this.formValidate.specType) {
@@ -362,7 +368,7 @@ export default {
             this.manyTabDate = tmpTab;
             this.formThead = Object.assign({}, this.formThead, tmp);
           } else {
-            this.OneattrValue = info.attrValue;
+            this.OneattrValue = info.attrValue || [];
             // this.formValidate.attr = [] //单规格商品规格设置为空
           }
           this.getInit();

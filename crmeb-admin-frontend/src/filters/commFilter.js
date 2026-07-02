@@ -23,10 +23,24 @@ export function filterEmpty(val) {
 
 // 时间过滤器
 export function formatDate(time) {
-  if (time !== 0) {
-    const date = new Date(time * 1000);
-    return formatDates(date, 'yyyy-MM-dd hh:mm');
+  if (time === 0) return '';
+  if (!time) return '-';
+  // 兼容 ISO 字符串、Date、毫秒时间戳、秒时间戳
+  let date;
+  if (typeof time === 'string' && time.includes('T')) {
+    date = new Date(time);
+  } else if (typeof time === 'string' && /^\d+$/.test(time)) {
+    const n = Number(time);
+    date = new Date(n.toString().length === 10 ? n * 1000 : n);
+  } else if (time instanceof Date) {
+    date = time;
+  } else if (typeof time === 'number') {
+    date = new Date(time.toString().length === 10 ? time * 1000 : time);
+  } else {
+    return '-';
   }
+  if (isNaN(date.getTime())) return '-';
+  return formatDates(date, 'yyyy-MM-dd hh:mm');
 }
 
 export function filterYesOrNo(value) {
